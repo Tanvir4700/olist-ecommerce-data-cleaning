@@ -1,44 +1,46 @@
-# **Data Cleaning & Quality Report**
+# Data Cleaning & Quality Report
 
-## **Olist E-commerce — Orders Dataset**
+## Olist E-commerce — Orders Dataset
 
-**Output file:** `olist_orders_cleaned.csv`  
 **Source file:** `olist_orders_dataset.csv`  
+**Generated output:** `olist_orders_cleaned.csv`  
 **Records processed:** 99,441  
 **Original columns:** 8  
-**Final columns:** 15  
-**Additional investigation flags:** 7
+**Final columns:** 8  
+**Temporary investigation flags created:** 7
 
 ---
 
-## **1\. Project Overview**
+## 1. Project Overview
 
-The Olist Orders dataset was inspected and processed to identify data quality issues, investigate suspicious timestamps, validate existing records, and make potential problems easier to identify.
+The Olist Orders dataset was inspected and processed to identify data quality issues, investigate suspicious timestamps, and validate the consistency of existing records.
 
-The objective was to improve the dataset's usability without inventing missing information or making unsupported corrections.
+The objective was to make potential data quality problems easier to identify without inventing missing information, making unsupported corrections, or unnecessarily modifying the original records.
 
-## **2\. Initial Data Inspection**
+This project focused on data quality investigation and validation rather than aggressive data transformation.
 
-The dataset contained 99,441 records and 8 columns.
+## 2. Initial Data Inspection
 
-The five timestamp columns were converted to Pandas datetime format:
+The original dataset contained 99,441 records and 8 columns.
 
-* `order_purchase_timestamp`  
-* `order_approved_at`  
-* `order_delivered_carrier_date`  
-* `order_delivered_customer_date`  
-* `order_estimated_delivery_date`
+The following five timestamp columns were converted to Pandas datetime format:
+
+- `order_purchase_timestamp`
+- `order_approved_at`
+- `order_delivered_carrier_date`
+- `order_delivered_customer_date`
+- `order_estimated_delivery_date`
 
 All non-missing original timestamp strings followed the observed `YYYY-MM-DD HH:MM:SS` pattern.
 
 All five columns passed timestamp parsing validation, with zero invalid timestamps detected.
 
-## **3\. Data Quality Investigation**
+## 3. Data Quality Investigation
 
-### **3.1 Missing Values**
+### 3.1 Missing Values
 
-| Column | Missing values |
-| :---- | :---- |
+| **Column** | **Missing values** |
+|---|---:|
 | `order_approved_at` | 160 |
 | `order_delivered_carrier_date` | 1,783 |
 | `order_delivered_customer_date` | 2,965 |
@@ -47,65 +49,66 @@ Missing values were preserved because their actual values could not be reliably 
 
 Among delivered orders, 9 records had missing delivery milestones:
 
-* 1 missing carrier handoff timestamp only.  
-* 7 missing customer delivery timestamp only.  
-* 1 missing both timestamps.
+- 1 missing carrier handoff timestamp only.
+- 7 missing customer delivery timestamp only.
+- 1 missing both timestamps.
 
-### **3.2 Timestamp Chronology Issues**
-
-The investigation identified:
-
-* 1,350 delivered orders where carrier handoff preceded approval.  
-* 23 delivered orders where customer delivery preceded carrier handoff.  
-* 14 delivered orders where carrier handoff preceded approval by more than 7 days.
-
-These records were retained and flagged for further verification.
-
-### **3.3 Canceled Order Inconsistencies**
+### 3.2 Timestamp Chronology Issues
 
 The investigation identified:
 
-* 75 canceled orders with carrier handoff timestamps.  
-* 6 canceled orders with customer delivery timestamps.
+- 1,350 delivered orders where carrier handoff preceded approval.
+- 23 delivered orders where customer delivery preceded carrier handoff.
+- 14 delivered orders where carrier handoff preceded approval by more than 7 days.
+
+These records were retained. Their suspicious conditions were identified using temporary investigation flags for further verification.
+
+### 3.3 Canceled Order Inconsistencies
+
+The investigation identified:
+
+- 75 canceled orders with carrier handoff timestamps.
+- 6 canceled orders with customer delivery timestamps.
 
 The six orders with customer delivery timestamps also had plausible timestamp sequences.
 
 These records were not automatically reclassified because their actual business status could not be independently verified.
 
-### **3.4 Order Status Validation**
+### 3.4 Order Status Validation
 
 Eight distinct order statuses were identified:
 
-* delivered  
-* shipped  
-* canceled  
-* unavailable  
-* invoiced  
-* processing  
-* created  
-* approved
+- delivered
+- shipped
+- canceled
+- unavailable
+- invoiced
+- processing
+- created
+- approved
 
 No missing status values or unexpected spelling variations were identified.
 
-## **4\. Cleaning Decisions**
+## 4. Data Handling Decisions
 
-The following decisions were applied:
+The following decisions guided the investigation:
 
-1. Original order records were preserved.  
-2. Missing timestamps were not artificially filled.  
-3. Suspicious timestamps were not automatically corrected.  
-4. Order statuses were not changed.  
-5. No records were removed because of suspicious values.  
-6. Additional Boolean flags were created to identify records requiring attention.
+1. Original order records were preserved.
+2. Missing timestamps were not artificially filled.
+3. Suspicious timestamps were not automatically corrected.
+4. Order statuses were not changed.
+5. No records were removed because of suspicious values.
+6. Temporary Boolean flags were created to identify records requiring attention.
+7. Temporary investigation columns were removed before the final export.
 
-The objective was to preserve the original information while making data quality concerns transparent.
+The objective was to preserve the original information while making data quality concerns transparent during the investigation.
 
-## **5\. Investigation Flags Added**
+## 5. Temporary Investigation Flags
 
-Seven Boolean columns were added:
+Seven Boolean flags were created during the investigation:
 
-| Flag column | Records flagged |
-| :---- | :---- |
+| **Temporary flag column** | **Records flagged** |
+|---|---:|
 | `flag_missing_approval` | 160 |
 | `flag_missing_delivery_milestones` | 9 |
 | `flag_carrier_before_approval` | 1,350 |
@@ -114,42 +117,46 @@ Seven Boolean columns were added:
 | `flag_canceled_with_carrier_date` | 75 |
 | `flag_canceled_with_delivery_date` | 6 |
 
-These flags are independent conditions and may overlap. Their counts should not be added to calculate unique affected orders.
+These flags represented independent conditions and could overlap. Their counts should not be added to calculate the number of unique affected orders.
 
-## **6\. Final Validation**
+The flags were used for investigation and validation. They were subsequently removed and are **not included in the final exported dataset**.
+
+## 6. Final Validation
 
 The resulting dataset passed the following checks:
 
-| Validation | Result |
-| :---- | :---- |
+| **Validation** | **Result** |
+|---|---:|
 | Total records preserved | 99,441 |
 | Unique order IDs | 99,441 |
 | Missing order IDs | 0 |
 | Duplicate order IDs | 0 |
 | Duplicate complete rows | 0 |
-| Unexpected missing values in new flags | 0 |
-| Flag data types | All Boolean |
+| Temporary flags validated | Passed |
 | Flag consistency assertions | Passed |
 | Invalid timestamp parsing | 0 |
+| Temporary flags removed before export | Confirmed |
 
-The final dataset contains 99,441 records and 15 columns.
+The final exported dataset contains **99,441 records and 8 columns**, retaining the original column structure.
 
-## **7\. Final Output**
+The five timestamp columns were converted to datetime during processing. When exported to CSV, their values are serialized as text; CSV itself does not preserve Pandas datetime data types.
+
+## 7. Final Output
 
 **Generated file:** `olist_orders_cleaned.csv`
 
 The original dataset was not overwritten.
 
-The cleaned output retains the original order information and includes seven additional investigation flags.
+The exported dataset retains all 99,441 original order records and the original 8 columns. No records were deleted, and no unsupported corrections were applied.
 
-## **8\. Conclusion**
+The seven temporary investigation flags were excluded from the final export.
 
-The Orders dataset has completed its initial data quality investigation, validation, and flagging process.
+## 8. Conclusion
 
-The identified anomalies remain visible rather than being silently modified or discarded.
+The Olist Orders dataset completed its data quality investigation, timestamp validation, and final structural checks.
 
-Some issues require verification against the original business records or source systems before any actual corrections can be justified.
+The identified anomalies remain visible in the original data rather than being silently modified or discarded.
 
-**Final decision:** The dataset is structurally validated and ready for further analysis, with documented data quality limitations.
+Some issues require verification against the original business records or source systems before actual corrections can be justified.
 
-&nbsp;
+**Final decision:** The dataset has passed the documented structural and validation checks and is ready for further analysis, with its data quality limitations clearly documented.
