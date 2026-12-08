@@ -73,7 +73,7 @@ These flags were used during investigation and validation, then removed before t
 
 | **File** | **Description** |
 |---|---|
-| `Olist_Cleaning_00.ipynb` | Reproducible investigation and cleaning notebook |
+| `Olist_Cleaning_01.ipynb` | Reproducible investigation and cleaning notebook |
 | `Olist_Orders_Cleaning_Report.md` | Detailed data-quality findings and cleaning decisions |
 | `README.md` | Project overview and documentation |
 
